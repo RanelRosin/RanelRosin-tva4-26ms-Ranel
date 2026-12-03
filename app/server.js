@@ -30,7 +30,7 @@ const server = http.createServer(async (req, res) => {
 
   // GET /api/health – tervisekontroll deploy jaoks
   if (pathname === '/api/health' && req.method === 'GET') {
-    return send(res, 200, { status: 'ok', version: 2, time: new Date().toISOString()
+    return send(res, 200, { status: 'ok', version: 2, time: new Date().toISOString() });
   }
 
   // GET /api/notes – kõik märkmed
