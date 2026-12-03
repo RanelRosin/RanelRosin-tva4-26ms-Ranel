@@ -15,24 +15,67 @@
   <p>See leht jõudis serverisse läbi deploy protsessi.</p>
 
   <h2>Märkmed API-st</h2>
-  <ul id="notes"><li>(3. kohtumisel tuleb siia API andmed)</li></ul>
+  <ul id="notes"><li>Laen…</li></ul>
+
+  <form id="note-form">
+    <label for="note-text">Uus märge</label>
+    <input id="note-text" name="text" type="text" required>
+    <button type="submit">Lisa</button>
+  </form>
+  <p id="error" hidden></p>
 
   <footer>K-TVA4-26MS · versioon 1</footer>
 
   <script>
-    // Töötab alles siis, kui serveris jookseb app/ (3. kohtumine)
-    fetch('/api/notes')
-      .then(r => r.ok ? r.json() : Promise.reject(r.status))
-      .then(notes => {
-        const ul = document.getElementById('notes');
+    // Leia lehelt elemendid nende id järgi
+    const ul = document.getElementById('notes');
+    const form = document.getElementById('note-form');
+    const input = document.getElementById('note-text');
+    const errorEl = document.getElementById('error');
+
+    // Näita veateadet lehel
+    function showError(msg) {
+      errorEl.textContent = msg;
+      errorEl.hidden = false;
+    }
+
+    // GET /api/notes – too märkmed ja kuva need nimekirjas
+    async function loadNotes() {
+      try {
+        const r = await fetch('/api/notes');
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        const notes = await r.json();
         ul.innerHTML = '';
         for (const n of notes) {
           const li = document.createElement('li');
           li.textContent = n.text;
           ul.appendChild(li);
         }
-      })
-      .catch(() => {});
+        if (notes.length === 0) ul.innerHTML = '<li>Märkmeid pole</li>';
+      } catch (e) {
+        showError('Märkmete laadimine ebaõnnestus: ' + e.message);
+      }
+    }
+
+    // POST /api/notes – saada uus märge, seejärel laadi nimekiri uuesti
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const r = await fetch('/api/notes', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text: input.value })
+      });
+      if (r.status === 201) {
+        input.value = '';
+        errorEl.hidden = true;
+        loadNotes();
+      } else {
+        showError('Lisamine ebaõnnestus: HTTP ' + r.status);
+      }
+    });
+
+    // Lehe avamisel laadi märkmed kohe
+    loadNotes();
   </script>
 </body>
 </html>

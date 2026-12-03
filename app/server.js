@@ -56,6 +56,19 @@ const server = http.createServer(async (req, res) => {
     const note = notes.find((n) => n.id === Number(idMatch[1]));
     return note ? send(res, 200, note) : send(res, 404, { error: 'ei leitud' });
   }
+  // PATCH /api/notes/:id – muuda märke teksti  { "text": "..." }
+  if (idMatch && req.method === 'PATCH') {
+    const note = notes.find((n) => n.id === Number(idMatch[1]));
+    if (!note) return send(res, 404, { error: 'ei leitud' });
+    try {
+      const { text } = await readJson(req);
+      if (!text) return send(res, 400, { error: 'väli "text" puudub' });
+      note.text = String(text);
+      return send(res, 200, note);
+    } catch {
+      return send(res, 400, { error: 'vigane JSON' });
+    }
+  }
 
   // DELETE /api/notes/:id – kustuta
   if (idMatch && req.method === 'DELETE') {
